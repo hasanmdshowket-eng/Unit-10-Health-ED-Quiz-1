@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 10: CPR Comprehensive Assessment</title>
+<style>
+    /* --- Theme: EMS Red & Academic Slate in Times New Roman --- */
+    :root {
+        --primary: #D32F2F; /* EMS Red */
+        --primary-dark: #b71c1c;
+        --secondary: #37474F; /* Slate Grey */
+        --accent: #FFC107; /* Warning/Timer Yellow */
+        --bg-color: #ECEFF1;
+        --text-color: #212121;
+        --white: #ffffff;
+        --font-main: 'Times New Roman', Times, serif;
+    }
+
+    body {
+        font-family: var(--font-main);
+        background-color: var(--bg-color);
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: var(--text-color);
+        overflow: hidden;
+    }
+
+    /* --- Screens --- */
+    .screen {
+        display: none;
+        height: 100%;
+        width: 100%;
+        flex-direction: column;
+        animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .active { display: flex; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- 1. Login Screen --- */
+    #login-screen {
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, var(--secondary) 0%, #000000 100%);
+        color: white;
+    }
+
+    .login-panel {
+        background: var(--white);
+        padding: 60px;
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        width: 500px;
+        text-align: center;
+        color: var(--text-color);
+        border-top: 8px solid var(--primary);
+        position: relative;
+    }
+
+    .med-icon { font-size: 5rem; color: var(--primary); margin-bottom: 20px; display:block; }
+    
+    input {
+        width: 100%; padding: 15px; margin: 15px 0;
+        border: 2px solid #ccc; border-radius: 4px;
+        font-family: var(--font-main); font-size: 1.2rem;
+        box-sizing: border-box; background: #f9f9f9;
+    }
+    input:focus { border-color: var(--primary); outline: none; }
+
+    /* --- 2. Exam Screen --- */
+    #top-bar {
+        background: var(--white);
+        color: var(--secondary);
+        padding: 15px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 4px solid var(--primary);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        z-index: 10;
+    }
+
+    .timer-display {
+        font-size: 1.5rem;
+        font-weight: bold;
+        display: flex;
+        gap: 30px;
+    }
+    .q-timer { color: var(--primary); }
+
+    #exam-content {
+        flex: 1;
+        display: flex;
+        padding: 40px;
+        gap: 40px;
+        background: radial-gradient(circle at center, #fff 0%, #cfd8dc 100%);
+        overflow-y: auto;
+    }
+
+    /* Left: Question Card */
+    .card-question {
+        flex: 2;
+        background: var(--white);
+        padding: 50px;
+        border-radius: 4px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        border-left: 10px solid var(--secondary);
+        position: relative;
+    }
+
+    .section-badge {
+        background: var(--secondary);
+        color: white;
+        padding: 5px 15px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        width: fit-content;
+        margin-bottom: 25px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .q-text {
+        font-size: 1.8rem;
+        line-height: 1.4;
+        color: #000;
+        font-weight: bold;
+        margin-bottom: 30px;
+    }
+
+    /* Options */
+    .options-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .option-btn {
+        background: #f5f5f5;
+        border: 2px solid #e0e0e0;
+        padding: 20px;
+        border-radius: 4px;
+        text-align: left;
+        font-family: var(--font-main);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .option-btn:hover { background: #ffebee; border-color: var(--primary-dark); }
+    .option-btn.selected { background: var(--primary); color: white; border-color: var(--primary-dark); }
+    
+    .opt-letter {
+        font-weight: bold;
+        background: rgba(0,0,0,0.1);
+        width: 35px; height: 35px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%;
+    }
+
+    /* Right: Hint Sidebar */
+    .sidebar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .hint-box {
+        background: #FFF8E1; /* Khan Academy-ish pale yellow */
+        border: 1px solid #FFECB3;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    
+    .hint-header {
+        background: #FFECB3;
+        padding: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #F57F17;
+        font-family: var(--font-main);
+        font-size: 1.1rem;
+    }
+
+    .hint-body {
+        padding: 20px;
+        display: none;
+        font-size: 1.1rem;
+        color: #444;
+    }
+    
+    .visual-scaffold {
+        margin-top: 15px;
+        background: white;
+        border: 2px dashed #FFD54F;
+        padding: 15px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    /* Buttons */
+    .btn-main {
+        background: var(--primary); color: white;
+        border: none; padding: 15px 30px;
+        font-family: var(--font-main); font-size: 1.3rem;
+        cursor: pointer; width: 100%; border-radius: 4px;
+        transition: background 0.2s;
+        margin-top: auto;
+        font-weight: bold;
+    }
+    .btn-main:hover { background: var(--primary-dark); }
+
+    /* Tables in Questions */
+    table.data-table {
+        width: 100%; border-collapse: collapse; margin: 15px 0;
+        font-size: 1rem; background: white;
+    }
+    table.data-table th { background: var(--secondary); color: white; padding: 10px; }
+    table.data-table td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+
+    /* --- 3. Report Screen --- */
+    #report-screen {
+        padding: 40px;
+        overflow-y: auto;
+        background: #cfd8dc;
+        align-items: center;
+    }
+    
+    .report-paper {
+        background: white;
+        max-width: 900px;
+        width: 100%;
+        padding: 60px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        border-top: 10px solid var(--primary);
+    }
+    
+    .score-badge {
+        font-size: 4rem; font-weight: bold; color: var(--primary);
+        margin: 20px 0; display: inline-block;
+        border: 4px solid var(--primary);
+        border-radius: 50%; width: 150px; height: 150px;
+        line-height: 140px; text-align: center;
+    }
+
+    table.result-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    table.result-table th { background: #eee; padding: 10px; border: 1px solid #ccc; }
+    table.result-table td { padding: 10px; border: 1px solid #ccc; }
+
+</style>
+</head>
+<body>
+
+<!-- 1. LOGIN -->
+<div id="login-screen" class="screen active">
+    <div class="login-panel">
+        <span class="med-icon">🚑</span>
+        <h1 style="color:var(--primary); margin:0;">Unit 10: CPR Assessment</h1>
+        <h3>Grade 9 Health Education</h3>
+        <p style="font-size:1.1rem; color:#666; margin-bottom:30px;">
+            20 Questions | 20 Minutes Total<br>
+            <i>Note: Once you start, you cannot go back.</i>
+        </p>
+        
+        <div style="text-align:left;">
+            <label>Student Name (ชื่อ-นามสกุล):</label>
+            <input type="text" id="studentName" placeholder="Full Name">
+            <label>Student Number (เลขที่):</label>
+            <input type="text" id="studentNumber" placeholder="ID Number">
+        </div>
+        
+        <button class="btn-main" onclick="startTest()" style="margin-top:20px;">Begin Examination</button>
+    </div>
+</div>
+
+<!-- 2. EXAM -->
+<div id="exam-screen" class="screen">
+    <div id="top-bar">
+        <div style="font-weight:bold; font-size:1.4rem;">CPR & EMERGENCY RESCUE</div>
+        <div class="timer-display">
+            <span>Total: <span id="global-timer">20:00</span></span>
+            <span>Question: <span id="q-timer" class="q-timer">00:00</span></span>
+        </div>
+    </div>
+    
+    <div id="exam-content">
+        <!-- Question Card -->
+        <div class="card-question">
+            <div style="flex:1;">
+                <div class="section-badge" id="section-badge">Vocabulary Check</div>
+                <div id="q-content-area">
+                    <div class="q-text" id="q-text">Loading...</div>
+                    <div id="q-extra-visual"></div> <!-- For tables -->
+                </div>
+                
+                <div class="options-grid" id="options-container"></div>
+            </div>
+            
+            <button class="btn-main" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Hint -->
+            <div class="hint-box">
+                <div class="hint-header" onclick="toggleHint()">
+                    <span>💡 Guided Learning Hint</span>
+                    <span>▼</span>
+                </div>
+                <div class="hint-body" id="hint-body">
+                    <div id="hint-text"></div>
+                    <div class="visual-scaffold" id="hint-visual"></div>
+                </div>
+            </div>
+            
+            <!-- Instructions Panel -->
+            <div style="background:white; padding:20px; border-radius:4px; font-size:0.9rem; color:#666; border:1px solid #ddd;">
+                <strong>Exam Rules:</strong><br>
+                • You cannot return to previous questions.<br>
+                • If the question timer runs out, the page will auto-advance.<br>
+                • Read tables carefully.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. REPORT -->
+<div id="report-screen" class="screen">
+    <div class="report-paper">
+        <div style="text-align:center; border-bottom: 2px solid var(--primary); padding-bottom: 20px;">
+            <h1 style="color:var(--secondary); margin:0;">Official Grading Report</h1>
+            <h2 style="color:var(--primary); margin:5px 0;">Unit 10: CPR</h2>
+            <h3 id="report-name" style="font-weight:normal; color:#555;"></h3>
+            
+            <div class="score-badge" id="final-score">0</div>
+            <p id="grade-comment" style="font-size:1.2rem; font-weight:bold;"></p>
+        </div>
+
+        <h3>Performance Analysis</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+            <div style="background:#E8F5E9; padding:15px; border:1px solid #C8E6C9;">
+                <strong style="color:green;">✅ Strengths</strong>
+                <ul id="list-strengths" style="margin-top:5px; padding-left:20px;"></ul>
+            </div>
+            <div style="background:#FFEBEE; padding:15px; border:1px solid #FFCDD2;">
+                <strong style="color:red;">⚠️ Areas for Improvement</strong>
+                <ul id="list-weaknesses" style="margin-top:5px; padding-left:20px;"></ul>
+            </div>
+        </div>
+
+        <h3>Question Log</h3>
+        <table class="result-table">
+            <thead>
+                <tr><th>Q#</th><th>Section</th><th>Result</th></tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+        </table>
+
+        <div style="text-align:center; margin-top:40px;">
+            <button class="btn-main" onclick="downloadDoc()" style="width:auto; padding:15px 50px;">Download Report (.doc)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Configuration ---
+    // Total: 20 Minutes (1200s).
+    // Logic: 
+    // Q1-5 (Vocab): 40s each
+    // Q6-10 (Knowledge): 50s each
+    // Q11-15 (Matching): 50s each
+    // Q16-20 (Analysis): 100s each
+    
+    const questions = [
+        // --- VOCABULARY (Q1-5) ---
+        {
+            id: 1, section: "Vocabulary Check", time: 40,
+            text: "Choose the definition for: <b>Hypoxia</b>",
+            options: ["High concentration of oxygen", "Condition where body tissues lack oxygen", "Rapid heartbeat rhythm", "Excessive fluid in lungs"],
+            correct: 1,
+            hint: "Etymology: 'Hypo' means low or under. 'Oxia' refers to Oxygen.",
+            visual: "📉 O₂ Levels"
+        },
+        {
+            id: 2, section: "Vocabulary Check", time: 40,
+            text: "Choose the definition for: <b>Sternum</b>",
+            options: ["The lower jawbone", "The thigh bone", "The breastbone (center of chest)", "The wrist pulse point"],
+            correct: 2,
+            hint: "This is the hard bone in the middle of your chest where you push during CPR.",
+            visual: "🦴 Chest Center"
+        },
+        {
+            id: 3, section: "Vocabulary Check", time: 40,
+            text: "Choose the definition for: <b>Resuscitation</b>",
+            options: ["Transporting a patient", "Process of reviving from unconsciousness/death", "Stopping bleeding", "Surgical chest opening"],
+            correct: 1,
+            hint: "Think of the 'R' in CPR. It means to bring back to life or revive.",
+            visual: "⚡ Revive"
+        },
+        {
+            id: 4, section: "Vocabulary Check", time: 40,
+            text: "Choose the definition for: <b>Xiphoid Process</b>",
+            options: ["A breathing technique", "Blood pressure equipment", "Small cartilage at bottom of sternum", "Emergency hotline name"],
+            correct: 2,
+            hint: "A small, pointy bone tip at the bottom of the breastbone. Do NOT press here.",
+            visual: "⬇️ Bottom of Sternum"
+        },
+        {
+            id: 5, section: "Vocabulary Check", time: 40,
+            text: "Choose the definition for: <b>Agonal Breathing</b>",
+            options: ["Normal, healthy breathing", "Deep sleep breathing", "Irregular, gasping breaths (Cardiac Arrest)", "Rapid breathing after exercise"],
+            correct: 2,
+            hint: "It sounds like 'Agony'. It is a sign of dying, not living.",
+            visual: "😮‍💨 Gasping"
+        },
+
+        // --- KNOWLEDGE (Q6-10) ---
+        {
+            id: 6, section: "Knowledge Check", time: 50,
+            text: "What is the maximum recommended time to stop CPR when transporting a patient down stairs?",
+            options: ["5 seconds", "10 seconds", "30 seconds", "2 minutes"],
+            correct: 2,
+            hint: "It takes about half a minute. Any longer damages the brain.",
+            visual: "⏱️ Max 30s"
+        },
+        {
+            id: 7, section: "Knowledge Check", time: 50,
+            text: "According to the AHA C-A-B protocol, what is the correct order?",
+            options: ["Airway – Breathing – Compression", "Breathing – Airway – Compression", "Chest Compression – Airway – Breathing", "Check pulse – Airway – Compression"],
+            correct: 2,
+            hint: "Circulation (Blood flow) is the most important priority now.",
+            visual: "1. Push (C) ➡️ 2. Open (A) ➡️ 3. Blow (B)"
+        },
+        {
+            id: 8, section: "Knowledge Check", time: 50,
+            text: "What is the compression-to-breath ratio for a single rescuer (Adult)?",
+            options: ["15:2", "30:2", "5:1", "100:12"],
+            correct: 1,
+            hint: "Thirty pushes, then two breaths.",
+            visual: "30 👐 : 2 🌬️"
+        },
+        {
+            id: 9, section: "Knowledge Check", time: 50,
+            text: "Which number connects directly to Bangkok’s Emergency Medical Services Center?",
+            options: ["1669 (Narenthorn)", "1554", "1691 (Police)", "1646 (Erawan)"],
+            correct: 1,
+            hint: "1669 is Narenthorn, but the lesson specifically highlights 1554 for BKK EMS Center.",
+            visual: "📞 1554"
+        },
+        {
+            id: 10, section: "Knowledge Check", time: 50,
+            text: "For a drowning victim, what must be done BEFORE rescue breathing?",
+            options: ["Defibrillation", "Heimlich maneuver", "Position patient to drain water", "Wait for ambulance"],
+            correct: 2,
+            hint: "You cannot breathe air into lungs full of water.",
+            visual: "🌊 Drain Water First"
+        },
+
+        // --- MATCHING (Q11-15) - Presented as MCQ for digital flow ---
+        {
+            id: 11, section: "Matching", time: 50,
+            text: "Match the term: <b>Hypoxia</b>",
+            options: ["Landmark for hands", "30:2 Ratio", "Oxygen deficiency in tissues", "EMS Hotline"],
+            correct: 2,
+            hint: "Recall Q1: Low Oxygen.",
+            visual: "Low O₂"
+        },
+        {
+            id: 12, section: "Matching", time: 50,
+            text: "Match the term: <b>Head-tilt chin-lift</b>",
+            options: ["Maneuver to open airway", "Standard Ratio", "Bangkok EMS", "Oxygen deficiency"],
+            correct: 0,
+            hint: "This action moves the tongue away from the airway.",
+            visual: "💆‍♂️ Open Airway"
+        },
+        {
+            id: 13, section: "Matching", time: 50,
+            text: "Match the term: <b>Xiphoid process</b>",
+            options: ["Open airway maneuver", "Landmark for hand placement", "Oxygen deficiency", "EMS Hotline"],
+            correct: 1,
+            hint: "The spot you must AVOID pressing.",
+            visual: "📍 Chest Landmark"
+        },
+        {
+            id: 14, section: "Matching", time: 50,
+            text: "Match the term: <b>30:2 ratio</b>",
+            options: ["EMS Hotline", "Landmark for hands", "Standard single-rescuer CPR", "Open airway"],
+            correct: 2,
+            hint: "Compressions : Breaths.",
+            visual: "30:2"
+        },
+        {
+            id: 15, section: "Matching", time: 50,
+            text: "Match the term: <b>1554</b>",
+            options: ["Bangkok EMS Hotline", "Standard Ratio", "Oxygen Deficiency", "Hand Landmark"],
+            correct: 0,
+            hint: "The emergency phone number.",
+            visual: "☎️ BKK EMS"
+        },
+
+        // --- ANALYSIS (Q16-20) ---
+        {
+            id: 16, section: "Data Analysis", time: 100,
+            text: "<b>Scenario:</b> You are in <u>Lop Buri Province</u>. Your uncle collapses. Using Table 1, which number do you call?",
+            extra: `<table class="data-table"><tr><th>Org</th><th>Number</th><th>Area</th></tr><tr><td>Ruamkatanyu</td><td>0-251-0951</td><td>BKK</td></tr><tr><td>Ariyo Found.</td><td>0-3662-9222-3</td><td>Lop Buri</td></tr><tr><td>Police</td><td>1691</td><td>Nationwide</td></tr></table>`,
+            options: ["1554", "0-3653-0449", "0-3662-9222-3", "1669"],
+            correct: 2,
+            hint: "Look for the row that says 'Lop Buri' in the table.",
+            visual: "📍 Lop Buri"
+        },
+        {
+            id: 17, section: "Data Analysis", time: 100,
+            text: "What is a valid conclusion based on the EMS Table?",
+            options: ["Ruamkatanyu only operates in BKK", "1691 works outside BKK", "Different provinces use different foundation numbers", "All numbers are hospitals"],
+            correct: 2,
+            hint: "Bangkok has specific numbers, but Lop Buri and Sing Buri have their own.",
+            visual: "🗺️ Localized Numbers"
+        },
+        {
+            id: 18, section: "Data Analysis", time: 100,
+            text: "If 1554 is busy in Bangkok, which is a valid <b>EMS</b> alternative?",
+            options: ["1691 (Police)", "0-2226-4444-8 (Por Teck Tung)", "0-2451-7227-9 (Krung Thon)", "Both b and c"],
+            correct: 3,
+            hint: "Police (1691) are not EMS. Look for Foundations like Por Teck Tung.",
+            visual: "📞 Alternative Foundations"
+        },
+        {
+            id: 19, section: "Data Analysis", time: 100,
+            text: "What is the primary difference between standard CPR and Drowning CPR?",
+            options: ["Drowning needs no breaths", "Standard needs water removal", "Drowning requires water drainage/airway clear first", "Different ratios"],
+            correct: 2,
+            hint: "In drowning, the problem is water blocking the air. You must remove it.",
+            visual: "💧 vs ❤️"
+        },
+        {
+            id: 20, section: "Scenario Analysis", time: 100,
+            text: "<b>Scenario:</b> During CPR, the victim vomits. What is the correct sequence?",
+            options: ["Stop CPR and wait", "Turn to side, clear vomit, return to back, continue CPR", "Sit patient up", "Heimlich maneuver"],
+            correct: 1,
+            hint: "If they are on their back, they will choke. Gravity helps if you turn them.",
+            visual: "🤢 Turn to Side"
+        }
+    ];
+
+    // --- State Variables ---
+    let currentIdx = 0;
+    let globalTime = 20 * 60; // 20 minutes
+    let qTime = 0; 
+    let globalInterval, qInterval;
+    let userAnswers = [];
+    let sName = "", sNum = "";
+
+    // --- Functions ---
+    function startTest() {
+        sName = document.getElementById('studentName').value;
+        sNum = document.getElementById('studentNumber').value;
+        if(!sName || !sNum) { alert("Please enter Name and Number."); return; }
+
+        document.getElementById('login-screen').classList.remove('active');
+        document.getElementById('exam-screen').classList.add('active');
+        
+        startTimers();
+        loadQuestion(0);
+    }
+
+    function startTimers() {
+        globalInterval = setInterval(() => {
+            globalTime--;
+            updateDisplay('global-timer', globalTime);
+            if(globalTime <= 0) finishExam();
+        }, 1000);
+    }
+
+    function loadQuestion(idx) {
+        if(idx >= questions.length) { finishExam(); return; }
+        
+        currentIdx = idx;
+        const q = questions[idx];
+        
+        // Setup UI
+        document.getElementById('section-badge').innerText = q.section;
+        document.getElementById('q-text').innerHTML = q.text;
+        document.getElementById('q-extra-visual').innerHTML = q.extra || "";
+        
+        // Reset Hints
+        document.getElementById('hint-body').style.display = 'none';
+        document.getElementById('hint-text').innerText = q.hint;
+        document.getElementById('hint-visual').innerHTML = q.visual;
+
+        // Render Options
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        const letters = ['a', 'b', 'c', 'd'];
+        
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<div class="opt-letter">${letters[i]}</div> ${opt}`;
+            btn.onclick = () => selectOption(i, btn);
+            container.appendChild(btn);
+        });
+
+        // Question Timer
+        clearInterval(qInterval);
+        qTime = q.time; 
+        updateDisplay('q-timer', qTime);
+        qInterval = setInterval(() => {
+            qTime--;
+            updateDisplay('q-timer', qTime);
+            if(qTime <= 0) {
+                // Auto Advance on Timeout
+                if(userAnswers[idx] === undefined) userAnswers[idx] = null;
+                nextQuestion();
+            }
+        }, 1000);
+    }
+
+    function selectOption(idx, btn) {
+        // Visual selection
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        // Store answer
+        userAnswers[currentIdx] = idx;
+    }
+
+    function nextQuestion() {
+        loadQuestion(currentIdx + 1);
+    }
+
+    function toggleHint() {
+        const body = document.getElementById('hint-body');
+        body.style.display = body.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function updateDisplay(id, seconds) {
+        if(seconds < 0) seconds = 0;
+        const m = Math.floor(seconds/60).toString().padStart(2,'0');
+        const s = (seconds%60).toString().padStart(2,'0');
+        document.getElementById(id).innerText = `${m}:${s}`;
+    }
+
+    function finishExam() {
+        clearInterval(globalInterval);
+        clearInterval(qInterval);
+        
+        document.getElementById('exam-screen').classList.remove('active');
+        document.getElementById('report-screen').classList.add('active');
+        
+        generateReport();
+    }
+
+    function generateReport() {
+        document.getElementById('report-name').innerText = `${sName} (${sNum})`;
+        
+        let score = 0;
+        let breakdown = { vocab:0, know:0, match:0, analysis:0 };
+        
+        const tbody = document.getElementById('log-body');
+        
+        questions.forEach((q, i) => {
+            const isCorrect = userAnswers[i] === q.correct;
+            if(isCorrect) {
+                score++;
+                if(q.section.includes("Vocabulary")) breakdown.vocab++;
+                else if(q.section.includes("Knowledge")) breakdown.know++;
+                else if(q.section.includes("Matching")) breakdown.match++;
+                else breakdown.analysis++;
+            }
+            
+            tbody.innerHTML += `<tr>
+                <td>${i+1}</td>
+                <td>${q.section}</td>
+                <td style="color:${isCorrect?'green':'red'}">${isCorrect?'Correct':'Incorrect'}</td>
+            </tr>`;
+        });
+
+        document.getElementById('final-score').innerText = `${score}/20`;
+        
+        // Feedback
+        const pct = (score/20)*100;
+        let comment = "";
+        if(pct >= 80) comment = "Excellent! You are ready to be a First Responder.";
+        else if(pct >= 60) comment = "Good job. Review the specific EMS numbers and drowning protocols.";
+        else comment = "Needs Improvement. Please review the Unit 10 booklet again.";
+        document.getElementById('grade-comment').innerText = comment;
+
+        // Strengths/Weaknesses
+        const str = document.getElementById('list-strengths');
+        const weak = document.getElementById('list-weaknesses');
+
+        if(breakdown.vocab >= 4) str.innerHTML += "<li>Strong medical vocabulary.</li>"; else weak.innerHTML += "<li>Review definitions (Hypoxia, Sternum).</li>";
+        if(breakdown.know >= 4) str.innerHTML += "<li>Good knowledge of CPR protocols.</li>"; else weak.innerHTML += "<li>Memorize C-A-B and Ratios.</li>";
+        if(breakdown.analysis >= 4) str.innerHTML += "<li>Excellent critical thinking in scenarios.</li>"; else weak.innerHTML += "<li>Practice reading EMS tables carefully.</li>";
+    }
+
+    function downloadDoc() {
+        const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Report</title></head><body>`;
+        const footer = "</body></html>";
+        const content = `
+            <h1 style="font-family:'Times New Roman'; color:#D32F2F;">Unit 10: CPR Assessment Report</h1>
+            <p><b>Name:</b> ${sName}</p>
+            <p><b>Number:</b> ${sNum}</p>
+            <hr>
+            <h2>Score: ${document.getElementById('final-score').innerText}</h2>
+            <p>${document.getElementById('grade-comment').innerText}</p>
+            <h3>Strengths</h3>${document.getElementById('list-strengths').innerHTML}
+            <h3>Improvements</h3>${document.getElementById('list-weaknesses').innerHTML}
+            <br>
+            <h3>Detailed Log</h3>
+            <table border="1" cellpadding="5" style="border-collapse:collapse; font-family:'Times New Roman'; width:100%;">
+                <tr style="background:#eee;"><th>Q</th><th>Result</th></tr>
+                ${questions.map((q,i) => `<tr><td>${i+1}</td><td>${userAnswers[i]===q.correct ? 'Correct' : 'Incorrect'}</td></tr>`).join('')}
+            </table>
+        `;
+        
+        const blob = new Blob(['\ufeff', header + content + footer], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `CPR_Report_${sNum}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
